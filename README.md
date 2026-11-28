@@ -9,6 +9,8 @@
 
 One floating window, one mic button. Speak in Hindi, Hinglish or English — and the PC obeys. Built for the 100M+ elderly Indians who are locked out of the PC today, and for the families who do every digital task for them.
 
+> 🎥 **Demo video:** [Watch on YouTube](https://youtu.be/7unsRYR8wPc) — 93 seconds, the real prototype working end to end.
+>
 > 🏆 **Scaler × Wispr Flow "India Runs on Voice" — Round 2**, theme: *Everyday access for all*. This build extends the Round 1 idea: JARVIS Elder Mode.
 
 ## What it does — the three flows
