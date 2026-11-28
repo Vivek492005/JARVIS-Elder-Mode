@@ -1,0 +1,9 @@
+{
+  "_note": "DEMO BILL — sample data. Asli bill Parivar setup / bill.json mein badlein.",
+  "type": "Bijli ka bill",
+  "amount": 1240,
+  "due": "5 December 2026",
+  "consumer_no": "DEMO-100245",
+  "status": "unpaid",
+  "payment_url": ""
+}

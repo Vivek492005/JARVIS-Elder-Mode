@@ -1,0 +1,9 @@
+# One command: docker compose up
+# The GUI starts under Xvfb and stays open after the demo drive runs.
+services:
+  app:
+    build: .
+    container_name: jarvis-elder-mode
+    # Headless checks instead (same image, no GUI):
+    #   docker compose run --rm app python3 run.py --self-test
+    #   docker compose run --rm app python3 run.py --no-gui --drive demo_drive.txt

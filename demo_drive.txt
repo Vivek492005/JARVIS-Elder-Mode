@@ -1,0 +1,10 @@
+# Demo drive — scripted phrases for the demo video / smoke test.
+# Format: delay_seconds|phrase  (delay = pause AFTER the previous line)
+# The 30-second reminder fires live during the recording.
+2|mere bete ko video call lagao
+6|haan
+8|yeh bijli ka bill padh ke sunao
+6|nahi
+6|30 second me dawai yaad dilana
+34|haan
+5|aaj kya hua

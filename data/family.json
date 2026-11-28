@@ -1,0 +1,36 @@
+{
+  "_note": "DEMO PARIVAR — sample data. Parivar setup mein apna parivar bharein.",
+  "contacts": [
+    {
+      "key": "rahul",
+      "name": "Rahul",
+      "relation": "beta",
+      "phone": "+91 99999 11111",
+      "call_url": "https://wa.me/919999911111"
+    },
+    {
+      "key": "meera",
+      "name": "Meera",
+      "relation": "beti",
+      "phone": "+91 99999 22222",
+      "call_url": "https://wa.me/919999922222"
+    },
+    {
+      "key": "doctor",
+      "name": "Dr. Sharma",
+      "relation": "doctor",
+      "phone": "+91 99999 33333",
+      "call_url": "https://wa.me/919999933333"
+    }
+  ],
+  "medicines": [
+    {
+      "name": "BP ki dawai",
+      "time": "08:00"
+    },
+    {
+      "name": "Sugar ki dawai",
+      "time": "21:00"
+    }
+  ]
+}

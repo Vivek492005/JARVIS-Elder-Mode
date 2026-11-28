@@ -1,0 +1,10 @@
+# Elder Mode prototype — core runs on the standard library ONLY.
+# Everything below is optional. With none of it installed, the three
+# flows still work end to end (typed input + on-screen text).
+
+# Microphone input (Windows): real voice listening.
+SpeechRecognition>=3.10.0
+PyAudio>=0.2.14; sys_platform == "win32"
+
+# Voice output (Windows SAPI): spoken replies out loud.
+pyttsx3>=2.90
