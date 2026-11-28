@@ -1,0 +1,1050 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JARVIS Elder Mode — Bolo, ho gaya. | Scaler × Wispr Flow</title>
+<meta name="description" content="A voice-first Windows companion for elders who can't type. Speak Hindi or Hinglish — video-call family, hear bills read aloud, get medicine reminders. Scaler × Wispr Flow 'India Runs on Voice', Round 2.">
+<meta property="og:title" content="JARVIS Elder Mode — Bolo, ho gaya.">
+<meta property="og:description" content="A voice-first Windows companion for elders who can't type. Try the live browser demo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Newsreader:ital,opsz,wght@1,6..72,500;1,6..72,600&family=Noto+Sans+Devanagari:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* ---- Wispr theme tokens (from hackos.scaler.com/wispr) ---- */
+:root{
+  --paper:#FFFFEB; --ink:#1A1A1A; --blue:#0041CA; --orange:#FFA946;
+  --lav:#F0D7FF; --pink:#FFBCF2; --yellow:#FFCF26; --teal:#034F46; --red:#D33A2C;
+  --white:#FFFFFF; --app-cream:#FFF8E7; --app-blue:#1A237E; --green:#2E7D32;
+  --app-red:#C62828; --amber:#FFC107; --muted:#5A5A48;
+  --sans:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --dev:"Noto Sans Devanagari","Plus Jakarta Sans",system-ui,sans-serif;
+  --serif:"Newsreader",Georgia,"Times New Roman",serif;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --shadow:6px 6px 0 var(--ink);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);line-height:1.55;-webkit-font-smoothing:antialiased}
+h1,h2,h3{line-height:1.02;letter-spacing:-.02em;margin:0}
+h1{font-size:clamp(3.2rem,8.5vw,6.4rem);font-weight:800}
+h2{font-size:clamp(2rem,4.6vw,3.2rem);font-weight:800}
+h3{font-size:1.35rem;font-weight:800}
+p{margin:0 0 1rem}
+a{color:var(--blue)}
+.serif{font-family:var(--serif);font-style:italic;font-weight:500;letter-spacing:0}
+.hindi{font-family:var(--dev)}
+.wrap{max-width:1140px;margin:0 auto;padding:0 20px}
+section{padding:84px 0}
+.eyebrow{display:inline-block;font-weight:800;letter-spacing:.14em;text-transform:uppercase;font-size:.78rem;border:2px solid var(--ink);border-radius:999px;padding:6px 14px;background:var(--white);box-shadow:3px 3px 0 var(--ink);margin-bottom:18px}
+.lede{font-size:clamp(1.1rem,2vw,1.3rem);color:#33331f;max-width:60ch}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px;border-radius:4px}
+
+/* ---- top bar ---- */
+.topbar{position:sticky;top:0;z-index:60;background:rgba(255,255,235,.94);backdrop-filter:blur(6px);border-bottom:2px solid var(--ink)}
+.topbar-in{display:flex;align-items:center;gap:16px;padding:12px 20px;max-width:1140px;margin:0 auto}
+.wordmark{font-weight:800;font-size:1.15rem;letter-spacing:-.01em;text-decoration:none;color:var(--ink);white-space:nowrap}
+.wordmark b{color:var(--blue)}
+.wordmark .em{font-family:var(--serif);font-style:italic;font-weight:600;color:var(--red)}
+.topnav{margin-left:auto;display:flex;gap:4px;align-items:center}
+.topnav a{color:var(--ink);text-decoration:none;font-weight:700;font-size:.92rem;padding:8px 12px;border-radius:999px;white-space:nowrap}
+.topnav a:hover{background:var(--lav)}
+.round-pill{font-size:.8rem;font-weight:800;border:2px solid var(--ink);background:var(--yellow);border-radius:999px;padding:7px 12px;box-shadow:3px 3px 0 var(--ink);white-space:nowrap}
+@media (max-width:820px){.topnav a{display:none}.round-pill{font-size:.68rem;padding:5px 8px}.wordmark .em{display:none}.topbar-in{gap:10px}.wordmark{font-size:1.02rem}}
+
+/* ---- buttons ---- */
+.btn{display:inline-block;font-family:var(--sans);font-weight:800;font-size:1rem;text-decoration:none;color:var(--paper);background:var(--ink);border:2px solid var(--ink);border-radius:999px;padding:13px 24px;box-shadow:4px 4px 0 rgba(26,26,26,.25);cursor:pointer;transition:transform .12s ease,box-shadow .12s ease}
+.btn:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 rgba(26,26,26,.25)}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 rgba(26,26,26,.25)}
+.btn-blue{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn-orange{background:var(--orange);border-color:var(--ink);color:var(--ink)}
+.btn-ghost{background:transparent;color:var(--ink);box-shadow:none}
+.btn-ghost:hover{background:var(--white)}
+
+/* ---- hero ---- */
+.hero{padding:72px 0 64px;position:relative;overflow:hidden}
+.hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:48px;align-items:center}
+@media (max-width:900px){.hero-grid{grid-template-columns:1fr;gap:32px}}
+.hero h1 .accent{color:var(--blue)}
+.hero h1 .accent2{color:var(--red)}
+.hero-ctas{display:flex;flex-wrap:wrap;gap:12px;margin:26px 0 16px}
+.hero-note{font-size:.92rem;color:var(--muted);font-weight:600}
+.hero-note b{color:var(--ink)}
+.hero-card{background:var(--white);border:2px solid var(--ink);border-radius:24px;box-shadow:var(--shadow);padding:22px;transform:rotate(1.2deg)}
+.hero-card .wave{display:flex;align-items:flex-end;gap:5px;height:64px;margin:8px 0 16px}
+.hero-card .wave i{display:block;width:9px;background:var(--blue);border-radius:6px;animation:wave 1.1s ease-in-out infinite}
+.hero-card .wave i:nth-child(odd){background:var(--orange)}
+@keyframes wave{0%,100%{height:22%}50%{height:100%}}
+@media (prefers-reduced-motion:reduce){.hero-card .wave i{animation:none;height:55%}}
+.hero-card .wave i:nth-child(1){height:40%;animation-delay:0s}
+.hero-card .wave i:nth-child(2){height:75%;animation-delay:.1s}
+.hero-card .wave i:nth-child(3){height:55%;animation-delay:.2s}
+.hero-card .wave i:nth-child(4){height:90%;animation-delay:.3s}
+.hero-card .wave i:nth-child(5){height:45%;animation-delay:.15s}
+.hero-card .wave i:nth-child(6){height:80%;animation-delay:.25s}
+.hero-card .wave i:nth-child(7){height:60%;animation-delay:.05s}
+.hero-card .wave i:nth-child(8){height:95%;animation-delay:.35s}
+.hero-card .wave i:nth-child(9){height:50%;animation-delay:.2s}
+.hero-card .wave i:nth-child(10){height:70%;animation-delay:.3s}
+.say-pill{display:block;background:var(--lav);border:2px solid var(--ink);border-radius:14px;padding:12px 14px;margin:10px 0;font-weight:700;font-size:.98rem}
+.say-pill:nth-child(odd){background:var(--pink)}
+.say-pill span{display:block;font-size:.8rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#6b4a7a;margin-bottom:2px}
+.hero-card .cap{font-size:.88rem;color:var(--muted);font-weight:600;margin:14px 0 0}
+
+/* ---- reveal on scroll ---- */
+.reveal{opacity:0;transform:translateY(20px);transition:opacity .6s ease,transform .6s ease}
+.reveal.visible{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}}
+
+/* ---- demo section ---- */
+.demo-sec{background:var(--lav);border-top:2px solid var(--ink);border-bottom:2px solid var(--ink)}
+.demo-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:28px}
+.demo-hint{font-size:.95rem;font-weight:600;color:#3d2b45;max-width:52ch}
+.app{background:var(--app-cream);border:2px solid var(--ink);border-radius:20px;box-shadow:8px 8px 0 var(--ink);overflow:hidden}
+.app-head{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 16px;padding:18px 24px 6px}
+.app-head .logo{font-size:clamp(2rem,5vw,2.75rem);font-weight:800;color:var(--app-blue);letter-spacing:-.02em;line-height:1}
+.app-head .tag{font-family:var(--dev);font-size:clamp(1rem,2.4vw,1.25rem);color:#555}
+.app-head .status{margin-left:auto;font-weight:800;font-size:1rem;color:var(--green)}
+.app-head .status.listening{color:var(--app-red)}
+.app-head .status.thinking{color:#EF6C00}
+.app-head .status.warn{color:var(--red)}
+.app-banner{display:none;background:var(--amber);color:#000;font-weight:800;font-size:clamp(1.1rem,2.6vw,1.5rem);text-align:center;padding:12px 16px;border-top:2px solid var(--ink);border-bottom:2px solid var(--ink)}
+.app-banner.show{display:block}
+.app-log{background:#fff;border:1px solid #ccc;border-radius:6px;margin:12px 24px;padding:18px 20px;height:300px;overflow-y:auto;font-size:clamp(1rem,2vw,1.2rem);line-height:1.5}
+.app-log .line{margin:0 0 14px}
+.app-log .jarvis{color:var(--app-blue)}
+.app-log .user{color:#4E342E}
+.app-log .sys{color:#777;font-size:.9em}
+.app-row{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:4px 24px}
+.app-mic{background:var(--app-blue);color:#fff;border:none;border-radius:8px;font-family:var(--sans);font-weight:800;font-size:clamp(1.2rem,3vw,1.6rem);padding:12px 34px;cursor:pointer;box-shadow:3px 3px 0 rgba(26,26,26,.35)}
+.app-mic:hover{background:#283593}
+.app-mic:disabled{opacity:.55;cursor:not-allowed}
+.app-mic-note{color:#555;font-weight:600;font-size:.95rem}
+.app-confirm{display:flex;gap:12px;padding:8px 24px 4px}
+.app-confirm button{border:none;border-radius:8px;color:#fff;font-family:var(--sans);font-weight:800;font-size:clamp(1.1rem,2.6vw,1.4rem);padding:10px 34px;cursor:pointer}
+.app-confirm button:disabled{opacity:.4;cursor:not-allowed}
+.btn-haan{background:var(--green)}
+.btn-nahi{background:var(--app-red)}
+.app-type{display:flex;gap:12px;padding:10px 24px}
+.app-type input{flex:1;font-family:var(--sans);font-size:1.05rem;padding:12px 14px;border:2px solid var(--ink);border-radius:8px;background:#fff;min-width:0}
+.app-type button{background:var(--app-blue);color:#fff;border:none;border-radius:8px;font-family:var(--sans);font-weight:800;font-size:1.05rem;padding:12px 22px;cursor:pointer}
+.app-bottom{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:6px 24px 18px}
+.app-bottom .mini{background:#fff;border:2px solid var(--ink);border-radius:8px;font-family:var(--sans);font-weight:700;font-size:.95rem;padding:8px 16px;cursor:pointer}
+.app-bottom .mini:hover{background:var(--yellow)}
+.app-bottom .mini[aria-pressed="true"]{background:var(--yellow)}
+.app-bottom .demo-note{margin-left:auto;color:#888;font-size:.85rem;font-weight:600}
+.app-panel{display:none;border-top:2px solid var(--ink);background:#fff;padding:18px 24px;font-size:1rem}
+.app-panel.show{display:block}
+.app-panel h4{margin:0 0 10px;font-size:1.1rem}
+.app-panel .audit-line{padding:6px 0;border-bottom:1px dashed #ddd}
+.app-panel .audit-line:last-child{border-bottom:none}
+.app-panel table{width:100%;border-collapse:collapse;font-size:.95rem}
+.app-panel td,.app-panel th{padding:7px 8px;border-bottom:1px solid #eee;text-align:left;vertical-align:top}
+.app-panel th{font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:#666}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0 8px}
+.chip{font-family:var(--sans);font-weight:700;font-size:.92rem;background:#fff;border:2px solid var(--ink);border-radius:999px;padding:9px 15px;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.chip:hover{background:var(--yellow)}
+.chip:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.honest-label{font-size:.92rem;color:#3d2b45;font-weight:600;background:rgba(255,255,255,.65);border:2px dashed var(--ink);border-radius:12px;padding:12px 16px;margin-top:16px}
+.honest-label b{color:var(--ink)}
+.sound-toggle{margin-left:8px;background:#fff;border:2px solid var(--ink);border-radius:999px;font-family:var(--sans);font-weight:800;font-size:.85rem;padding:7px 13px;cursor:pointer;box-shadow:2px 2px 0 var(--ink)}
+.sound-toggle[aria-pressed="false"]{opacity:.65}
+
+/* ---- flow cards ---- */
+.flow-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:36px}
+@media (max-width:860px){.flow-grid{grid-template-columns:1fr}}
+.flow-card{border:2px solid var(--ink);border-radius:22px;padding:26px;box-shadow:var(--shadow)}
+.flow-card.c1{background:var(--pink)}
+.flow-card.c2{background:var(--yellow)}
+.flow-card.c3{background:#CDE8D8}
+.flow-num{display:inline-block;font-weight:800;font-size:.8rem;letter-spacing:.1em;background:var(--ink);color:var(--paper);border-radius:999px;padding:5px 12px;margin-bottom:14px}
+.flow-card blockquote{margin:16px 0;padding:14px 16px;background:#fff;border:2px solid var(--ink);border-radius:12px;font-family:var(--dev);font-weight:600;font-size:1.15rem}
+.flow-card .arrow{font-weight:800;font-size:.85rem;letter-spacing:.08em;text-transform:uppercase}
+.flow-card p{margin:8px 0 0}
+
+/* ---- how it works ---- */
+.how-sec{background:var(--white);border-bottom:2px solid var(--ink)}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:36px}
+@media (max-width:900px){.steps{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:560px){.steps{grid-template-columns:1fr}}
+.step{border:2px solid var(--ink);border-radius:18px;padding:22px;background:var(--paper)}
+.step .n{font-family:var(--serif);font-style:italic;font-size:2.2rem;font-weight:600;color:var(--blue);line-height:1}
+.step h3{margin:10px 0 6px}
+.step p{margin:0;font-size:.96rem;color:#33331f}
+
+/* ---- run the real app ---- */
+.run-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:36px}
+@media (max-width:860px){.run-grid{grid-template-columns:1fr}}
+.run-card{border:2px solid var(--ink);border-radius:20px;box-shadow:var(--shadow);padding:24px;background:#fff}
+.run-card.win{background:var(--lav)}
+.run-card.dock{background:#D9E4FF}
+.run-card h3{margin-bottom:4px}
+.run-card p{font-size:.96rem;color:#33331f}
+pre{background:var(--ink);color:#F5F5DC;border-radius:12px;padding:16px 18px;overflow-x:auto;font-family:var(--mono);font-size:.9rem;line-height:1.6;margin:14px 0 6px}
+pre .cm{color:#9aa3b2}
+.test-badge{display:inline-block;background:var(--green);color:#fff;font-weight:800;border-radius:999px;padding:4px 12px;font-size:.85rem;margin-top:6px}
+
+/* ---- video ---- */
+.video-sec{background:var(--pink);border-top:2px solid var(--ink);border-bottom:2px solid var(--ink)}
+.video-frame{position:relative;width:100%;max-width:860px;margin:32px auto 0;border:2px solid var(--ink);border-radius:20px;overflow:hidden;box-shadow:var(--shadow);background:#000}
+.video-frame::before{content:"";display:block;padding-top:56.25%}
+.video-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.video-cap{text-align:center;font-weight:700;margin-top:18px}
+
+/* ---- limits ---- */
+.limits-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:36px}
+@media (max-width:760px){.limits-grid{grid-template-columns:1fr}}
+.limit{border:2px solid var(--ink);border-radius:16px;padding:18px 20px;background:#fff;font-size:.98rem}
+.limit b{display:block;margin-bottom:4px}
+.limit p{margin:0;color:#33331f}
+
+/* ---- footer ---- */
+footer{background:var(--teal);color:var(--paper);padding:56px 0 40px}
+footer a{color:var(--yellow)}
+.foot-grid{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start;justify-content:space-between}
+.foot-brand{font-size:1.5rem;font-weight:800}
+.foot-brand .em{font-family:var(--serif);font-style:italic;font-weight:600;color:var(--pink)}
+footer p{margin:6px 0 0;color:#D8E8E2}
+.foot-links a{display:block;margin:6px 0;font-weight:700;text-decoration:none}
+.foot-links a:hover{text-decoration:underline}
+.foot-base{border-top:1px solid rgba(255,255,235,.3);margin-top:32px;padding-top:18px;font-size:.9rem;color:#B9D4CC}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="wordmark" href="#top">JARVIS <b>Elder Mode</b> <span class="em">— Bolo, ho gaya.</span></a>
+    <nav class="topnav" aria-label="Main">
+      <a href="#demo">Live demo</a>
+      <a href="#flows">The flows</a>
+      <a href="#run">Run the real app</a>
+      <a href="#video">Demo video</a>
+      <a href="https://github.com/Vivek492005/JARVIS-Elder-Mode" target="_blank" rel="noopener">GitHub ↗</a>
+    </nav>
+    <span class="round-pill">Scaler × Wispr Flow · Round 2</span>
+  </div>
+</header>
+
+<main id="top">
+<!-- ============ HERO ============ -->
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="eyebrow">Round 2 · Everyday access for all</span>
+      <h1>Bolo,<br><span class="accent serif">ho gaya.</span></h1>
+      <p class="lede" style="margin-top:20px"><strong>A voice-first Windows companion for elders who can't type.</strong></p>
+      <p class="lede">For 100M+ elderly Indians, the PC is locked behind typing. JARVIS Elder Mode changes that — speak in Hindi or Hinglish, and the PC obeys: video-call family, hear the bill read aloud, never miss a medicine.</p>
+      <div class="hero-ctas">
+        <a class="btn btn-blue" href="#demo">Try the live demo ↓</a>
+        <a class="btn btn-orange" href="https://youtu.be/7unsRYR8wPc" target="_blank" rel="noopener">▶ Watch 93s demo</a>
+        <a class="btn btn-ghost" href="https://github.com/Vivek492005/JARVIS-Elder-Mode" target="_blank" rel="noopener">Code on GitHub ↗</a>
+      </div>
+      <p class="hero-note">Built for <b>Scaler × Wispr Flow “India Runs on Voice”</b> — Round 2 · Theme: <b>Everyday access for all</b> · Extends the Round 1 idea.</p>
+    </div>
+    <div class="hero-card" aria-hidden="true">
+      <div class="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="say-pill"><span>You say</span><span class="hindi">“mere bete ko video call lagao”</span></div>
+      <div class="say-pill"><span>JARVIS asks</span><span class="hindi">“Rahul ko video call lagau?”</span></div>
+      <div class="say-pill"><span>You say</span><span class="hindi">“haan”</span> — and the call opens.</div>
+      <p class="cap">One mic button. One confirmation. No typing, no menus, no mistakes.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ LIVE DEMO ============ -->
+<section class="demo-sec" id="demo">
+  <div class="wrap">
+    <div class="demo-head reveal">
+      <div>
+        <span class="eyebrow" style="background:var(--yellow)">★ Live demo — try it now</span>
+        <h2>The real thing, <span class="serif">in your browser.</span></h2>
+      </div>
+      <p class="demo-hint">This is a working replica of the desktop app window — same phrases, same confirmations, same audit log. Speak into the mic (Chrome) or just type. No sign-up, no keys, nothing leaves your browser.</p>
+    </div>
+
+    <div class="app reveal" id="appWindow">
+      <div class="app-head">
+        <span class="logo">JARVIS</span>
+        <span class="tag">Elder Mode&nbsp; •&nbsp; <span class="hindi">बोलो, हो गया</span></span>
+        <span class="status" id="appStatus" role="status">● Ready</span>
+        <button class="sound-toggle" id="soundToggle" type="button" aria-pressed="true" title="Voice on/off">🔊 Voice: on</button>
+      </div>
+      <div class="app-banner" id="appBanner" role="alert"></div>
+      <div class="app-log" id="appLog" aria-live="polite" aria-label="Conversation with JARVIS"></div>
+      <div class="app-row">
+        <button class="app-mic" id="micBtn" type="button" aria-label="Mic se bolo — press and speak in Hindi">●&nbsp; BOLO</button>
+        <span class="app-mic-note">Mic dabaiye, phir boliye &nbsp;•&nbsp; ya neeche likhiye</span>
+      </div>
+      <div class="app-confirm">
+        <button class="btn-haan" id="yesBtn" type="button" disabled>✓&nbsp; HAAN</button>
+        <button class="btn-nahi" id="noBtn" type="button" disabled>✕&nbsp; NAHI</button>
+      </div>
+      <form class="app-type" id="typeForm">
+        <label for="typeInput" class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Type what you'd say</label>
+        <input id="typeInput" type="text" autocomplete="off" placeholder="Type what you'd say…  (jaise: mere bete ko video call lagao)">
+        <button type="submit">Bhejo →</button>
+      </form>
+      <div class="app-bottom">
+        <button class="mini" id="setupBtn" type="button" aria-pressed="false">Parivar setup</button>
+        <button class="mini" id="auditBtn" type="button" aria-pressed="false">Aaj kya hua</button>
+        <button class="mini" id="helpBtn" type="button">Madad</button>
+        <span class="demo-note">Demo — sample parivar • koi asli payment nahi hota</span>
+      </div>
+      <div class="app-panel" id="setupPanel">
+        <h4>Parivar setup — ek baar bharein <span style="font-weight:400;color:#666">(demo data, real app mein beta ye bhar deta hai)</span></h4>
+        <table>
+          <tr><th>Contact</th><th>Rishta</th><th>Phone</th><th>Call link</th></tr>
+          <tr><td>Rahul</td><td>beta</td><td>+91 99999 11111</td><td>wa.me/919999911111</td></tr>
+          <tr><td>Meera</td><td>beti</td><td>+91 99999 22222</td><td>wa.me/919999922222</td></tr>
+          <tr><td>Dr. Sharma</td><td>doctor</td><td>+91 99999 33333</td><td>wa.me/919999933333</td></tr>
+        </table>
+        <table style="margin-top:10px">
+          <tr><th>Dawai</th><th>Samay</th></tr>
+          <tr><td>BP ki dawai</td><td>08:00</td></tr>
+          <tr><td>Sugar ki dawai</td><td>21:00</td></tr>
+        </table>
+      </div>
+      <div class="app-panel" id="auditPanel">
+        <h4>Aaj kya hua — plain Hindi audit log</h4>
+        <div id="auditLines"><div class="audit-line">Aaj abhi kuch nahi hua hai.</div></div>
+        <h4 style="margin-top:16px">Aane wale reminders</h4>
+        <div id="reminderLines"><div class="audit-line">Koi reminder nahi laga hai.</div></div>
+      </div>
+    </div>
+
+    <div class="chips reveal" role="group" aria-label="Try a phrase">
+      <button class="chip hindi" type="button" data-phrase="mere bete ko video call lagao">📞 “mere bete ko video call lagao”</button>
+      <button class="chip hindi" type="button" data-phrase="yeh bijli ka bill padh ke sunao">💡 “yeh bijli ka bill padh ke sunao”</button>
+      <button class="chip hindi" type="button" data-phrase="kal subah 8 baje dawai yaad dilana">💊 “kal subah 8 baje dawai yaad dilana”</button>
+      <button class="chip hindi" type="button" data-phrase="30 second me dawai yaad dilana">⏰ “30 second me dawai yaad dilana”</button>
+      <button class="chip hindi" type="button" data-phrase="aaj kya hua">📋 “aaj kya hua”</button>
+      <button class="chip hindi" type="button" data-phrase="madad">❓ “madad”</button>
+    </div>
+    <p class="demo-hint reveal" style="margin-top:6px"><b>How to try it:</b> ① ek chip dabaiye ya type kijiye → ② JARVIS poochhega to <b>HAAN</b> ya <b>NAHI</b> dabaiye → ③ “30 second” wala reminder 30 second mein khud bajega (amber banner + awaaz). Mic ke liye Chrome chahiye; nahi to typing se sab kuch chalta hai — bilkul real app ki tarah.</p>
+    <div class="honest-label reveal"><b>Honest label:</b> ye browser demo hai — desktop app ka replica. Asli app Python prototype hai, GitHub pe (Windows, zero API keys). Is page pe kuch bhi server ko nahi jata; bill “bharna” sirf demo mode mein darj hota hai, asli paise kabhi nahi kat te.</div>
+  </div>
+</section>
+
+<!-- ============ THE THREE FLOWS ============ -->
+<section id="flows">
+  <div class="wrap">
+    <span class="eyebrow reveal" style="background:var(--pink)">Three flows. That's the whole product.</span>
+    <h2 class="reveal">Boliye. <span class="serif">Ho jayega.</span></h2>
+    <p class="lede reveal" style="margin-top:14px">No menus, no typing, no remembering where the button is. Three things an elder actually needs — each one ends with a spoken confirmation before anything happens.</p>
+    <div class="flow-grid">
+      <article class="flow-card c1 reveal">
+        <span class="flow-num">FLOW 1 · CALL</span>
+        <h3>Video call, bina number dhoondhe</h3>
+        <blockquote>“mere bete ko video call lagao”</blockquote>
+        <p class="arrow">↓ JARVIS poochhta hai</p>
+        <blockquote>“Rahul ko video call lagau?”</blockquote>
+        <p><b>HAAN</b> → WhatsApp call link khulta hai. <b>NAHI</b> → kuch nahi hota. Call kabhi bina pushti ke nahi lagti.</p>
+      </article>
+      <article class="flow-card c2 reveal">
+        <span class="flow-num">FLOW 2 · BILL</span>
+        <h3>Bill, padh ke sunao</h3>
+        <blockquote>“yeh bijli ka bill padh ke sunao”</blockquote>
+        <p class="arrow">↓ JARVIS padhta hai</p>
+        <blockquote>“Bijli ka bill hai 1,240 rupaye. Aakhri tareekh 5 December 2026 hai. Bill bhar du?”</blockquote>
+        <p>Payment se <b>pehle</b> poochhta hai — aur demo mode mein sirf darj karta hai. Asli paise kabhi nahi kat te.</p>
+      </article>
+      <article class="flow-card c3 reveal">
+        <span class="flow-num">FLOW 3 · DAWAI</span>
+        <h3>Dawai, samay pe yaad</h3>
+        <blockquote>“kal subah 8 baje dawai yaad dilana”</blockquote>
+        <p class="arrow">↓ Samay pe bajta hai</p>
+        <blockquote>“Dawai ka samay ho gaya hai. BP ki dawai lene ka samay hai. Dawai le li?”</blockquote>
+        <p>Jawab audit log mein darj hota hai — parivar dekh sakta hai dawai li ya nahi.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ HOW IT WORKS ============ -->
+<section class="how-sec" id="how">
+  <div class="wrap">
+    <span class="eyebrow reveal" style="background:var(--lav)">Why elders can trust it</span>
+    <h2 class="reveal">Built like JARVIS. <span class="serif">Simplified for Dadi.</span></h2>
+    <div class="steps">
+      <div class="step reveal">
+        <div class="n">01</div>
+        <h3>Local first</h3>
+        <p>The three flows run fully offline — a local phrase matcher, no API round-trip, zero keys needed. No account, no server, no data leaving the PC.</p>
+      </div>
+      <div class="step reveal">
+        <div class="n">02</div>
+        <h3>Confirmation first</h3>
+        <p>Every outward action — a call, a payment — asks aloud and waits for a spoken “haan”. No confirmation, no action. Ever. That's the policy gate from real JARVIS, in miniature.</p>
+      </div>
+      <div class="step reveal">
+        <div class="n">03</div>
+        <h3>Audit log, plain Hindi</h3>
+        <p>Every action is written down in plain Hindi — “Aaj kya hua” shows the family what the assistant did today. Trust you can read, not a black box.</p>
+      </div>
+      <div class="step reveal">
+        <div class="n">04</div>
+        <h3>Optional LLM, never in charge</h3>
+        <p>With keys set, Qwen 2.5 72B / DeepSeek answer open questions only — they never take actions and never run at startup. Keys come from the environment, never written to disk.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ RUN THE REAL APP ============ -->
+<section id="run">
+  <div class="wrap">
+    <span class="eyebrow reveal" style="background:var(--yellow)">Not a mockup — the code is real</span>
+    <h2 class="reveal">Run the real app. <span class="serif">One command.</span></h2>
+    <p class="lede reveal" style="margin-top:14px">The browser demo above is a replica. The actual prototype is a Python + tkinter app on GitHub — standard library only, with a Docker setup so the judges can start it with one command.</p>
+    <div class="run-grid">
+      <div class="run-card win reveal">
+        <h3>🪟 Windows</h3>
+        <p>Python 3.11+, nothing else. The core is standard library only — mic and voice are optional extras.</p>
+        <pre>python run.py</pre>
+        <p>Headless end-to-end check, no keys, no GUI:</p>
+        <pre>python run_tests.py <span class="cm"># matcher + 3 flows</span></pre>
+        <span class="test-badge">✓ 40/40 checks pass</span>
+      </div>
+      <div class="run-card dock reveal">
+        <h3>🐳 Docker — one command</h3>
+        <p>The GUI starts under a virtual display and runs the scripted demo drive on launch, so all three flows execute in the logs and the window stays open.</p>
+        <pre>docker compose up</pre>
+        <p>Headless checks instead:</p>
+        <pre>docker compose run --rm app python3 run.py --self-test</pre>
+        <a class="btn btn-blue" style="margin-top:10px" href="https://github.com/Vivek492005/JARVIS-Elder-Mode" target="_blank" rel="noopener">GitHub repo ↗</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ DEMO VIDEO ============ -->
+<section class="video-sec" id="video">
+  <div class="wrap" style="text-align:center">
+    <span class="eyebrow reveal" style="background:#fff">93 seconds · the real prototype</span>
+    <h2 class="reveal">Watch it <span class="serif">actually work.</span></h2>
+    <p class="lede reveal" style="margin:14px auto 0">A genuine screen recording of the prototype running — no staged mockups. The call confirm, the bill readout, and the medicine reminder firing live.</p>
+    <div class="video-frame reveal">
+      <iframe src="https://www.youtube.com/embed/7unsRYR8wPc" title="JARVIS Elder Mode demo — 93 seconds of the real prototype" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe>
+    </div>
+    <p class="video-cap reveal">93 seconds · <a href="https://youtu.be/7unsRYR8wPc" target="_blank" rel="noopener">Watch on YouTube ↗</a> · No mic on the test machine, so the exact Hindi phrases were typed into the same voice-command pipeline — on Windows the elder speaks into the microphone.</p>
+  </div>
+</section>
+
+<!-- ============ HONEST LIMITS ============ -->
+<section id="limits">
+  <div class="wrap">
+    <span class="eyebrow reveal" style="background:var(--pink)">Read before judging</span>
+    <h2 class="reveal">Honest limits. <span class="serif">No fine print.</span></h2>
+    <div class="limits-grid">
+      <div class="limit reveal"><b>Alpha prototype</b><p>Three flows work end to end. Sample family and bill data ships in <code>data/</code>, clearly marked DEMO.</p></div>
+      <div class="limit reveal"><b>Calls open WhatsApp</b><p>The video call opens the contact's WhatsApp call link — the call itself starts in WhatsApp. It does not place calls on its own.</p></div>
+      <div class="limit reveal"><b>Payments are demo-mode only</b><p>Bill payment records a request in demo mode — no real money moves. Real payment needs a biller / UPI integration (a launch dependency).</p></div>
+      <div class="limit reveal"><b>Hindi will mis-hear sometimes</b><p>Speech recognition for slow, soft, heavily accented Hindi will mis-hear sometimes — the confirmation-first design is the mitigation.</p></div>
+      <div class="limit reveal"><b>Windows-only by design</b><p>The desktop is where elders' PCs are. The browser demo on this page is a replica so anyone can try the flows.</p></div>
+      <div class="limit reveal"><b>Zero users today</b><p>100M+ elderly Indians is the addressable population, not a user count. This is a prototype, built for Round 2 — not a launched product.</p></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<!-- ============ FOOTER ============ -->
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <div class="foot-brand">JARVIS Elder Mode <span class="em">— Bolo, ho gaya.</span></div>
+        <p>A voice-first Windows companion for elders who can't type.</p>
+        <p>Built by <b style="color:#fff">Vivek Bartwal</b> · Scaler × Wispr Flow “India Runs on Voice” — Round 2</p>
+      </div>
+      <div class="foot-links">
+        <a href="https://github.com/Vivek492005/JARVIS-Elder-Mode" target="_blank" rel="noopener">Code on GitHub ↗</a>
+        <a href="https://youtu.be/7unsRYR8wPc" target="_blank" rel="noopener">93s demo video ↗</a>
+        <a href="https://hackos.scaler.com/wispr/" target="_blank" rel="noopener">Scaler × Wispr Flow ↗</a>
+        <a href="#demo">Try the live demo ↑</a>
+      </div>
+    </div>
+    <div class="foot-base">Round 2 · Theme: Everyday access for all · This page and the demo video stay public and working until 2 Dec. · Prototype — alpha, demo data only.</div>
+  </div>
+</footer>
+
+<script>
+"use strict";
+/* ============================================================
+   JARVIS Elder Mode — browser replica of the desktop prototype.
+   Faithful port of elder_mode/{normalize,matcher,engine}.py:
+   same intents, same replies, same state machine.
+   Demo data mirrors data/family.json + data/bill.json exactly.
+   ============================================================ */
+
+var FAMILY = {
+  contacts: [
+    { key: "rahul",  name: "Rahul",     relation: "beta",   phone: "+91 99999 11111", call_url: "https://wa.me/919999911111" },
+    { key: "meera",  name: "Meera",     relation: "beti",   phone: "+91 99999 22222", call_url: "https://wa.me/919999922222" },
+    { key: "doctor", name: "Dr. Sharma", relation: "doctor", phone: "+91 99999 33333", call_url: "https://wa.me/919999933333" }
+  ],
+  medicines: [
+    { name: "BP ki dawai",    time: "08:00" },
+    { name: "Sugar ki dawai", time: "21:00" }
+  ]
+};
+var BILL = { type: "Bijli ka bill", amount: 1240, due: "5 December 2026", consumer_no: "DEMO-100245", status: "unpaid" };
+
+/* ---------------- normalize (port of normalize.py) ---------------- */
+var DEV_DIGITS = "०१२३४५६७८९";
+var HINDI_NUMBERS = { ek:1, do:2, teen:3, chaar:4, paanch:5, chhe:6, saat:7, aath:8, nau:9, das:10,
+  gyaarah:11, baarah:12, char:4, panch:5, chah:6, sat:7, ath:8, dus:10 };
+var FILLERS = { jarvis:1, bhai:1, yaar:1, please:1, kripya:1, zara:1, suno:1, are:1, acha:1, achha:1, toh:1, to:1, na:1, ji:1 };
+var VERBS = { "band karo":"close", "band kar":"close", "yaad dilana":"remind", "yaad dilao":"remind",
+  "yaad dila":"remind", "phone karo":"call", "khol de":"open", "khol do":"open", "bhar do":"pay",
+  "pay kar":"pay", "jama kar":"pay", "lagao":"call", "laga":"call", "lagana":"call", "milao":"call",
+  "mila":"call", "kholo":"open", "khol":"open", "padh":"read", "padho":"read", "sunao":"read",
+  "suna":"read", "batao":"tell", "bata":"tell", "dikhao":"show", "dikha":"show", "bhar":"pay" };
+
+function escRe(s){ return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
+function normalize(text){
+  var t = (text || "").trim().toLowerCase();
+  t = t.split("").map(function(ch){ var i = DEV_DIGITS.indexOf(ch); return i >= 0 ? String(i) : ch; }).join("");
+  t = t.replace(/[^\w\s]/g, " ");
+  t = t.replace(/\s+/g, " ").trim();
+  Object.keys(HINDI_NUMBERS).forEach(function(w){
+    t = t.replace(new RegExp("\\b" + w + "\\b", "g"), String(HINDI_NUMBERS[w]));
+  });
+  Object.keys(VERBS).sort(function(a,b){ return b.length - a.length; }).forEach(function(p){
+    t = t.replace(new RegExp("\\b" + escRe(p) + "\\b", "g"), VERBS[p]);
+  });
+  return t.split(" ").filter(function(w){ return w && !FILLERS[w]; }).join(" ");
+}
+
+function extractTime(t){
+  var m = t.match(/\b(\d+)\s*(second|seconds)\s*(me|mein|main|baad)?\b/);
+  if (m) return { kind: "delta_seconds", value: parseInt(m[1], 10) };
+  m = t.match(/\b(\d+)\s*(minute|minutes|min)\s*(me|mein|main|baad)?\b/);
+  if (m) return { kind: "delta_minutes", value: parseInt(m[1], 10) };
+  m = t.match(/\b(kal|parso|aaj)?\s*(subah|dopahar|sham|shaam|raat)?\s*(\d{1,2})\s*(baje)?\b/);
+  if (m && (m[1] || m[2] || m[3])) {
+    var dayWord = m[1] || "", part = m[2] || "", hour = parseInt(m[3], 10);
+    if (part === "sham" || part === "shaam" || part === "raat" || part === "dopahar") {
+      if (hour < 12) hour += 12;
+    }
+    var offset = dayWord === "kal" ? 1 : dayWord === "parso" ? 2 : 0;
+    return { kind: "clock", value: { hour: hour % 24, minute: 0, offset: offset } };
+  }
+  return null;
+}
+
+/* ---------------- difflib-style ratio (fuzzy fallback) ---------------- */
+function findLongestMatch(a, b, alo, ahi, blo, bhi){
+  var bestI = alo, bestJ = blo, bestSize = 0;
+  var b2j = {};
+  for (var j = blo; j < bhi; j++) { (b2j[b[j]] = b2j[b[j]] || []).push(j); }
+  var dp = {};
+  for (var i = alo; i < ahi; i++) {
+    var ndp = {};
+    var js = b2j[a[i]] || [];
+    for (var k = 0; k < js.length; k++) {
+      var jj = js[k];
+      var len = (dp[jj - 1] || 0) + 1;
+      ndp[jj] = len;
+      if (len > bestSize) { bestSize = len; bestI = i - len + 1; bestJ = jj - len + 1; }
+    }
+    dp = ndp;
+  }
+  return [bestI, bestJ, bestSize];
+}
+function matchingBlocks(a, b){
+  var blocks = [], queue = [[0, a.length, 0, b.length]];
+  while (queue.length) {
+    var q = queue.pop(), alo = q[0], ahi = q[1], blo = q[2], bhi = q[3];
+    var r = findLongestMatch(a, b, alo, ahi, blo, bhi);
+    var i = r[0], j = r[1], size = r[2];
+    if (size) {
+      blocks.push([i, j, size]);
+      if (alo < i && blo < j) queue.push([alo, i, blo, j]);
+      if (i + size < ahi && j + size < bhi) queue.push([i + size, ahi, j + size, bhi]);
+    }
+  }
+  blocks.sort(function(x, y){ return x[0] - y[0] || x[1] - y[1]; });
+  return blocks;
+}
+function seqRatio(a, b){
+  if (!a.length || !b.length) return 0;
+  var matched = 0;
+  matchingBlocks(a, b).forEach(function(bl){ matched += bl[2]; });
+  return (2 * matched) / (a.length + b.length);
+}
+
+/* ---------------- matcher (port of matcher.py) ---------------- */
+var CANONICAL = {
+  call_contact: ["mere bete ko video call lagao", "beta ko call karo", "rahul ko phone milao",
+    "mere bete ko call lagao", "beti ko video call lagao", "doctor ko call karo"],
+  read_bill: ["yeh bijli ka bill padh ke sunao", "bijli ka bill padh ke sunao", "bill kitna hai", "mera bill batao"],
+  set_reminder: ["kal subah 8 baje dawai yaad dilana", "dawai yaad dilana", "kal subah dawai yaad dila do",
+    "aaj shaam 6 baje dawai yaad dilana"],
+  confirm_yes: ["haan", "ji haan", "haan kar do", "theek hai", "kar do"],
+  confirm_no: ["nahi", "nahin", "no", "mat karo", "ruk jao"],
+  help: ["madad", "help", "kya kar sakte ho", "kya bol sakte hain"],
+  repeat: ["phir se bolo", "dobara bolo", "repeat karo"],
+  stop: ["band karo", "ruk jao", "chup ho jao"],
+  show_audit: ["aaj kya hua", "aaj kya kiya", "kya kya kiya"]
+};
+var CONTACT_WORDS = { rahul:"rahul", beta:"rahul", bete:"rahul", meera:"meera", beti:"meera", doctor:"doctor", sharma:"doctor" };
+function contactSlot(text){
+  var keys = Object.keys(CONTACT_WORDS);
+  for (var i = 0; i < keys.length; i++) {
+    if (new RegExp("\\b" + keys[i] + "\\b").test(text)) return CONTACT_WORDS[keys[i]];
+  }
+  return null;
+}
+function match(raw){
+  var text = normalize(raw);
+  if (!text) return { intent: "unknown", confidence: 0, slots: {} };
+  var yesSet = { haan:1, ha:1, ji:1, yes:1, ok:1, "kar do":1, bilkul:1, "theek hai":1, "haan kar do":1, "ji haan":1 };
+  var noSet = { nahi:1, nahin:1, no:1, "mat karo":1, "ruk jao":1, cancel:1 };
+  if (yesSet[text]) return { intent: "confirm_yes", confidence: 1, slots: {} };
+  if (noSet[text]) return { intent: "confirm_no", confidence: 1, slots: {} };
+  if (/\b(madad|help)\b/.test(text) || text.indexOf("kya kar sakte") !== -1) return { intent: "help", confidence: 1, slots: {} };
+  if (/\b(phir se|dobara|repeat)\b/.test(text)) return { intent: "repeat", confidence: 1, slots: {} };
+  if (/\b(close|chup)\b/.test(text)) return { intent: "stop", confidence: 1, slots: {} };
+  if (text.indexOf("aaj kya hua") !== -1 || text.indexOf("aaj kya kiya") !== -1 || text.indexOf("kya kya kiya") !== -1)
+    return { intent: "show_audit", confidence: 1, slots: {} };
+  if (/\b(call|phone|video)\b/.test(text))
+    return { intent: "call_contact", confidence: 1, slots: { contact: contactSlot(text) } };
+  if (/\b(beta|bete|beti|rahul|meera)\b/.test(text) && text.split(" ").indexOf("ko") !== -1)
+    return { intent: "call_contact", confidence: 0.9, slots: { contact: contactSlot(text) } };
+  if (text.indexOf("bill") !== -1 && /\b(read|tell|show|kitna|sunao|padh)\b/.test(text))
+    return { intent: "read_bill", confidence: 1, slots: {} };
+  if (text === "bill" || text === "bijli ka bill" || text === "mera bill")
+    return { intent: "read_bill", confidence: 1, slots: {} };
+  if (/\b(dawai|dava|remind|reminder|yaad)\b/.test(text))
+    return { intent: "set_reminder", confidence: 1, slots: {} };
+  var bestIntent = "unknown", bestRatio = 0;
+  Object.keys(CANONICAL).forEach(function(intent){
+    CANONICAL[intent].forEach(function(ex){
+      var r = seqRatio(text, normalize(ex));
+      if (r > bestRatio) { bestRatio = r; bestIntent = intent; }
+    });
+  });
+  if (bestRatio >= 0.85) {
+    var slots = {};
+    if (bestIntent === "call_contact") slots.contact = contactSlot(text);
+    return { intent: bestIntent, confidence: Math.round(bestRatio * 100) / 100, slots: slots };
+  }
+  return { intent: "unknown", confidence: Math.round(bestRatio * 100) / 100, slots: {} };
+}
+
+/* ---------------- helpers ---------------- */
+var MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+var MONTHS_SHORT = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+function pad2(n){ return String(n).padStart(2, "0"); }
+function fmtWhen(d){ // "%d %B, %I:%M %p"  ->  "29 November, 08:00 AM"
+  var h12 = d.getHours() % 12 || 12;
+  return pad2(d.getDate()) + " " + MONTHS[d.getMonth()] + ", " + pad2(h12) + ":" + pad2(d.getMinutes()) + " " + (d.getHours() < 12 ? "AM" : "PM");
+}
+function fmtStamp(d){ // "%d %b %Y, %I:%M %p"  ->  "29 Nov 2026, 01:30 AM"
+  var h12 = d.getHours() % 12 || 12;
+  return pad2(d.getDate()) + " " + MONTHS_SHORT[d.getMonth()] + " " + d.getFullYear() + ", " + pad2(h12) + ":" + pad2(d.getMinutes()) + " " + (d.getHours() < 12 ? "AM" : "PM");
+}
+
+/* ---------------- engine (port of engine.py) ---------------- */
+function Engine(callbacks){
+  this.cb = callbacks || {};
+  this.state = "idle";
+  this.pending = {};
+  this.lastReply = "";
+  this.audit = [];       // {stamp, text}
+  this.reminders = [];   // {medicine, due:Date, fired, rescheduled}
+}
+Engine.prototype.logAudit = function(text){
+  var line = { stamp: fmtStamp(new Date()), text: text };
+  this.audit.push(line);
+  if (this.cb.onAudit) this.cb.onAudit(line);
+  return line;
+};
+Engine.prototype.say = function(text){
+  this.lastReply = text;
+  if (this.cb.onSay) this.cb.onSay(text);
+  return text;
+};
+Engine.prototype.handle = function(rawText){
+  var text = (rawText || "").trim();
+  if (!text) return this.say("Maine kuch suna nahi. Phir se boliye.");
+  var m = match(text);
+  if (this.state === "awaiting_confirm") {
+    if (m.intent === "confirm_yes") return this._doConfirmed();
+    if (m.intent === "confirm_no") return this._cancelPending();
+    if (m.intent === "stop") return this._cancelPending();
+    var action = (this.pending && this.pending.label) || "kaam";
+    this.state = "idle"; this.pending = {};
+    this.say("Theek hai, " + action + " radd kar diya.");
+    return this.handle(text);
+  }
+  if (this.state === "awaiting_reminder_ack") {
+    if (m.intent === "confirm_yes") return this._reminderAck(true);
+    if (m.intent === "confirm_no") return this._reminderAck(false);
+  }
+  if (this.state === "awaiting_time") {
+    var when = extractTime(normalize(text));
+    if (when) return this._setReminder(this.pending.medicine, when);
+    return this.say("Samay samajh nahi aaya. Jaise boliye: 'kal subah 8 baje'.");
+  }
+  if (this.state === "awaiting_contact") {
+    var slot = this._contactFromText(text);
+    if (slot) return this._startCall(slot);
+    return this.say("Kisko call lagau? Rahul, Meera ya Doctor — naam boliye.");
+  }
+  if (m.intent === "confirm_yes") return this.say("Ji, kahiye — kya karna hai?");
+  if (m.intent === "confirm_no") return this.say("Theek hai.");
+  if (m.intent === "help") return this.say(
+    "Main ye teen kaam kar sakta hoon. Ek: 'mere bete ko video call lagao'. " +
+    "Do: 'bijli ka bill padh ke sunao'. Teen: 'kal subah 8 baje dawai yaad dilana'. Bas boliye, ho jayega.");
+  if (m.intent === "repeat") return this.say(this.lastReply || "Abhi kuch bolna baaki nahi hai.");
+  if (m.intent === "stop") return this.say("Ruk gaya.");
+  if (m.intent === "show_audit") return this._showAudit();
+  if (m.intent === "call_contact") {
+    var c = (m.slots && m.slots.contact) || this._contactFromText(text);
+    if (!c) { this.state = "awaiting_contact"; this.pending = {}; return this.say("Kisko call lagau? Rahul, Meera ya Doctor — naam boliye."); }
+    return this._startCall(c);
+  }
+  if (m.intent === "read_bill") return this._readBill();
+  if (m.intent === "set_reminder") return this._startReminder(text);
+  this.logAudit("Samajh nahi paya: " + text.slice(0, 60));
+  return this.say(
+    "Main samajh nahi paya. Aap ye bol sakte hain: 'mere bete ko video call lagao', " +
+    "'bijli ka bill padh ke sunao', ya 'kal subah 8 baje dawai yaad dilana'.");
+};
+Engine.prototype._contactFromText = function(text){
+  var low = text.toLowerCase();
+  for (var i = 0; i < FAMILY.contacts.length; i++) {
+    var c = FAMILY.contacts[i];
+    var words = [c.name, c.relation];
+    for (var j = 0; j < words.length; j++) {
+      if (words[j] && new RegExp("\\b" + escRe(words[j].toLowerCase()) + "\\b").test(low)) return c.key;
+    }
+  }
+  return null;
+};
+Engine.prototype._findContact = function(key){
+  for (var i = 0; i < FAMILY.contacts.length; i++) if (FAMILY.contacts[i].key === key) return FAMILY.contacts[i];
+  return null;
+};
+Engine.prototype._cancelText = function(label){
+  if (label === "bill bharna") return "Theek hai, bill nahi bhara.";
+  if (label.slice(-7) === "ko call") return "Theek hai, " + label.slice(0, -7) + "ko call nahi lagayi.";
+  return "Theek hai, " + label + " nahi kiya.";
+};
+Engine.prototype._cancelPending = function(){
+  var label = (this.pending && this.pending.label) || "kaam";
+  var reply = this._cancelText(label);
+  this.state = "idle"; this.pending = {};
+  this.logAudit(label + " radd kiya (pushti nahi mili)");
+  return this.say(reply);
+};
+Engine.prototype._doConfirmed = function(){
+  var action = this.pending && this.pending.action;
+  if (action === "call") {
+    var contact = (this.pending && this.pending.contact) || {};
+    this.state = "idle"; this.pending = {};
+    if (contact.call_url) {
+      try { window.open(contact.call_url, "_blank", "noopener"); } catch (e) { /* popup blocked — link still logged */ }
+    }
+    this.logAudit((contact.name || "parivar") + " ko video call lagayi (pushti ke baad)");
+    return this.say("Call khol raha hoon — " + (contact.name || "") + " se video call ke liye WhatsApp mein call dabaiye.");
+  }
+  if (action === "pay_bill") {
+    var bill = (this.pending && this.pending.bill) || {};
+    this.state = "idle"; this.pending = {};
+    this.logAudit("Bijli ka bill ₹" + (bill.amount || "") + " — bhugtan darj (demo mode, asli paise nahi kate)");
+    return this.say("Theek hai — bhugtan darj ho gaya hai. Demo mode mein asli paise nahi kate hain. Asli bhugtan ke liye Parivar setup mein payment link jodiye.");
+  }
+  this.state = "idle"; this.pending = {};
+  return this.say("Theek hai.");
+};
+Engine.prototype._startCall = function(key){
+  var contact = this._findContact(key);
+  if (!contact) return this.say("Ye contact Parivar setup mein nahi mila.");
+  this.state = "awaiting_confirm";
+  this.pending = { action: "call", contact: contact, label: contact.name + " ko call" };
+  return this.say(contact.name + " ko video call lagau?");
+};
+Engine.prototype._readBill = function(){
+  var bill = BILL, amountIn = Number(bill.amount).toLocaleString("en-IN");
+  var reply = bill.type + " hai " + amountIn + " rupaye. Aakhri tareekh " + bill.due + " hai. ";
+  if (bill.status === "unpaid") reply += "Abhi bhugtan nahi hua hai. ";
+  else if (bill.status === "payment_requested") reply += "Bhugtan darj ho chuka hai. ";
+  else reply += "Bhugtan ho chuka hai. ";
+  this.logAudit("Bill padh ke sunaya: ₹" + amountIn);
+  this.state = "awaiting_confirm";
+  this.pending = { action: "pay_bill", bill: bill, label: "bill bharna" };
+  return this.say(reply + "Bill bhar du?");
+};
+Engine.prototype._medicineFromText = function(text){
+  var low = text.toLowerCase();
+  for (var i = 0; i < FAMILY.medicines.length; i++) {
+    var med = FAMILY.medicines[i];
+    if (med.name && low.indexOf(med.name.toLowerCase()) !== -1) return med;
+  }
+  return FAMILY.medicines[0] || { name: "dawai", time: "08:00" };
+};
+Engine.prototype._startReminder = function(text){
+  var medicine = this._medicineFromText(text);
+  var when = extractTime(normalize(text));
+  if (!when) {
+    this.state = "awaiting_time";
+    this.pending = { medicine: medicine };
+    return this.say(medicine.name + " ke liye kis samay yaad dilaun? Jaise: 'kal subah 8 baje'.");
+  }
+  return this._setReminder(medicine, when);
+};
+Engine.prototype._setReminder = function(medicine, when){
+  var now = new Date(), due;
+  if (when.kind === "delta_seconds") due = new Date(now.getTime() + when.value * 1000);
+  else if (when.kind === "delta_minutes") due = new Date(now.getTime() + when.value * 60000);
+  else {
+    var v = when.value;
+    due = new Date(now.getFullYear(), now.getMonth(), now.getDate() + v.offset, v.hour, v.minute, 0, 0);
+    if (due <= now) due = new Date(due.getTime() + 24 * 60 * 60 * 1000);
+  }
+  var item = { medicine: (medicine && medicine.name) || "dawai", due: due, fired: false, rescheduled: false };
+  this.reminders.push(item);
+  this.state = "idle"; this.pending = {};
+  this.logAudit("Reminder lagaya: " + item.medicine + " — " + fmtWhen(due));
+  if (this.cb.onReminders) this.cb.onReminders();
+  return this.say("Theek hai — " + item.medicine + " ke liye " + fmtWhen(due) + " yaad dilaunga.");
+};
+Engine.prototype.checkReminders = function(){
+  var now = new Date();
+  for (var i = 0; i < this.reminders.length; i++) {
+    var item = this.reminders[i];
+    if (item.fired || item.due > now) continue;
+    item.fired = true;
+    this.state = "awaiting_reminder_ack";
+    this.pending = { reminder: item };
+    this.logAudit("Reminder baja: " + item.medicine);
+    if (this.cb.onReminder) this.cb.onReminder(item);
+    this.say("Dawai ka samay ho gaya hai. " + item.medicine + " lene ka samay hai. Dawai le li?");
+    if (this.cb.onReminders) this.cb.onReminders();
+  }
+};
+Engine.prototype._reminderAck = function(taken){
+  var item = (this.pending && this.pending.reminder) || {};
+  var name = item.medicine || "dawai";
+  this.state = "idle"; this.pending = {};
+  if (this.cb.onReminderAck) this.cb.onReminderAck();
+  if (taken) {
+    this.logAudit("Dawai li: " + name);
+    return this.say("Bahut badhiya. Sehat ka khayal rakhna.");
+  }
+  this.logAudit("Dawai nahi li: " + name + " — 10 minute baad phir yaad dilayenge");
+  if (!item.rescheduled) {
+    this.reminders.push({ medicine: name, due: new Date(Date.now() + 10 * 60000), fired: false, rescheduled: true });
+    if (this.cb.onReminders) this.cb.onReminders();
+  }
+  return this.say("Theek hai, main 10 minute baad phir yaad dilaunga.");
+};
+Engine.prototype._showAudit = function(){
+  if (!this.audit.length) return this.say("Aaj abhi kuch nahi hua hai.");
+  var last3 = this.audit.slice(-3).map(function(l){ return l.text; }).join(" ");
+  return this.say("Aaj ye hua: " + last3);
+};
+
+/* ---------------- UI wiring ---------------- */
+(function(){
+  var logEl = document.getElementById("appLog");
+  var statusEl = document.getElementById("appStatus");
+  var bannerEl = document.getElementById("appBanner");
+  var yesBtn = document.getElementById("yesBtn");
+  var noBtn = document.getElementById("noBtn");
+  var micBtn = document.getElementById("micBtn");
+  var typeForm = document.getElementById("typeForm");
+  var typeInput = document.getElementById("typeInput");
+  var auditLinesEl = document.getElementById("auditLines");
+  var reminderLinesEl = document.getElementById("reminderLines");
+  var soundToggle = document.getElementById("soundToggle");
+  var soundOn = true;
+
+  function addLine(cls, who, text){
+    var p = document.createElement("p");
+    p.className = "line " + cls;
+    var b = document.createElement("strong");
+    b.textContent = who + ": ";
+    p.appendChild(b);
+    p.appendChild(document.createTextNode(text));
+    logEl.appendChild(p);
+    logEl.scrollTop = logEl.scrollHeight;
+  }
+  function setStatus(text, kind){
+    statusEl.textContent = "● " + text;
+    statusEl.className = "status" + (kind ? " " + kind : "");
+  }
+  function updateConfirmButtons(){
+    var waiting = engine.state === "awaiting_confirm" || engine.state === "awaiting_reminder_ack";
+    yesBtn.disabled = !waiting;
+    noBtn.disabled = !waiting;
+    if (engine.state !== "awaiting_reminder_ack") bannerEl.classList.remove("show");
+  }
+  function renderAudit(){
+    if (!engine.audit.length) {
+      auditLinesEl.innerHTML = '<div class="audit-line">Aaj abhi kuch nahi hua hai.</div>';
+    } else {
+      auditLinesEl.innerHTML = "";
+      engine.audit.slice().reverse().forEach(function(l){
+        var d = document.createElement("div");
+        d.className = "audit-line";
+        d.textContent = l.stamp + " — " + l.text;
+        auditLinesEl.appendChild(d);
+      });
+    }
+    var pending = engine.reminders.filter(function(r){ return !r.fired; });
+    if (!pending.length) {
+      reminderLinesEl.innerHTML = '<div class="audit-line">Koi reminder nahi laga hai.</div>';
+    } else {
+      reminderLinesEl.innerHTML = "";
+      pending.forEach(function(r){
+        var d = document.createElement("div");
+        d.className = "audit-line";
+        d.textContent = r.medicine + " — " + fmtWhen(r.due);
+        reminderLinesEl.appendChild(d);
+      });
+    }
+  }
+  function speak(text){
+    if (!soundOn) return;
+    try {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(text);
+      u.lang = "hi-IN"; u.rate = 0.95;
+      var voices = window.speechSynthesis.getVoices() || [];
+      for (var i = 0; i < voices.length; i++) {
+        if (voices[i].lang && voices[i].lang.toLowerCase().indexOf("hi") === 0) { u.voice = voices[i]; break; }
+      }
+      window.speechSynthesis.speak(u);
+    } catch (e) { /* voice is best-effort; text always shows */ }
+  }
+
+  var engine = new Engine({
+    onSay: function(text){ addLine("jarvis", "JARVIS", text); speak(text); updateConfirmButtons(); },
+    onAudit: function(){ renderAudit(); },
+    onReminder: function(item){
+      bannerEl.textContent = "⏰  DAWAI KA SAMAY!  " + item.medicine + " lene ka samay hai.";
+      bannerEl.classList.add("show");
+      updateConfirmButtons();
+    },
+    onReminderAck: function(){ bannerEl.classList.remove("show"); updateConfirmButtons(); },
+    onReminders: function(){ renderAudit(); }
+  });
+
+  function handleUser(text){
+    if (!text) return;
+    addLine("user", "Aap", text);
+    setStatus("Soch raha hoon…", "thinking");
+    engine.handle(text);
+    setStatus("Ready", "");
+    updateConfirmButtons();
+  }
+  function answer(word){
+    addLine("user", "Aap", word);
+    bannerEl.classList.remove("show");
+    setStatus("Soch raha hoon…", "thinking");
+    engine.handle(word);
+    setStatus("Ready", "");
+    updateConfirmButtons();
+  }
+
+  yesBtn.addEventListener("click", function(){ answer("haan"); });
+  noBtn.addEventListener("click", function(){ answer("nahi"); });
+  typeForm.addEventListener("submit", function(e){
+    e.preventDefault();
+    var v = typeInput.value.trim();
+    if (!v || v.indexOf("Type what you'd say") === 0) return;
+    typeInput.value = "";
+    handleUser(v);
+    typeInput.focus();
+  });
+  typeInput.addEventListener("focus", function(){
+    if (typeInput.value.indexOf("Type what you'd say") === 0) typeInput.value = "";
+  });
+  Array.prototype.forEach.call(document.querySelectorAll(".chip"), function(chip){
+    chip.addEventListener("click", function(){ handleUser(chip.getAttribute("data-phrase")); });
+  });
+
+  /* mic (Chrome: webkitSpeechRecognition, hi-IN) */
+  micBtn.addEventListener("click", function(){
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) {
+      setStatus("Mic is browser mein nahi hai — Chrome try karein, ya neeche likhiye.", "warn");
+      typeInput.focus();
+      return;
+    }
+    try {
+      var rec = new SR();
+      rec.lang = "hi-IN"; rec.interimResults = false; rec.maxAlternatives = 1;
+      setStatus("Sun raha hoon…", "listening");
+      rec.onresult = function(e){ handleUser(e.results[0][0].transcript); };
+      rec.onerror = function(){ setStatus("Mic se sun nahi paya — type karke boliye.", "warn"); };
+      rec.onend = function(){ setStatus("Ready", ""); };
+      rec.start();
+    } catch (e) {
+      setStatus("Mic start nahi hua — type karke boliye.", "warn");
+    }
+  });
+
+  /* sound toggle */
+  soundToggle.addEventListener("click", function(){
+    soundOn = !soundOn;
+    soundToggle.setAttribute("aria-pressed", String(soundOn));
+    soundToggle.textContent = soundOn ? "🔊 Voice: on" : "🔇 Voice: off";
+    try { if (!soundOn && "speechSynthesis" in window) window.speechSynthesis.cancel(); } catch (e) {}
+  });
+
+  /* panels: Parivar setup / Aaj kya hua / Madad */
+  var setupPanel = document.getElementById("setupPanel");
+  var auditPanel = document.getElementById("auditPanel");
+  var setupBtn = document.getElementById("setupBtn");
+  var auditBtn = document.getElementById("auditBtn");
+  function togglePanel(panel, btn){
+    var open = panel.classList.toggle("show");
+    btn.setAttribute("aria-pressed", String(open));
+    return open;
+  }
+  setupBtn.addEventListener("click", function(){
+    auditPanel.classList.remove("show"); auditBtn.setAttribute("aria-pressed", "false");
+    togglePanel(setupPanel, setupBtn);
+  });
+  auditBtn.addEventListener("click", function(){
+    setupPanel.classList.remove("show"); setupBtn.setAttribute("aria-pressed", "false");
+    renderAudit();
+    togglePanel(auditPanel, auditBtn);
+  });
+  document.getElementById("helpBtn").addEventListener("click", function(){ handleUser("madad"); });
+
+  /* reminder scheduler (like the desktop app's check thread) */
+  setInterval(function(){ engine.checkReminders(); updateConfirmButtons(); }, 1000);
+
+  /* reveal on scroll */
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){ if (en.isIntersecting) { en.target.classList.add("visible"); io.unobserve(en.target); } });
+    }, { threshold: 0.12 });
+    Array.prototype.forEach.call(document.querySelectorAll(".reveal"), function(el){ io.observe(el); });
+  } else {
+    Array.prototype.forEach.call(document.querySelectorAll(".reveal"), function(el){ el.classList.add("visible"); });
+  }
+
+  /* greeting on load (same as the desktop app) */
+  engine.say("Namaste! Main JARVIS hoon. Boliye — 'mere bete ko video call lagao', 'bijli ka bill padh ke sunao', ya 'kal subah 8 baje dawai yaad dilana'.");
+  renderAudit();
+
+  /* test/debug handle (used by the jsdom verification) */
+  window.__elder = {
+    engine: engine,
+    handleUser: handleUser,
+    answer: answer,
+    logText: function(){ return logEl.textContent; },
+    state: function(){ return engine.state; }
+  };
+})();
+</script>
+</body>
+</html>
